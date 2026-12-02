@@ -108,7 +108,7 @@
                         android:id="@+id/tvResumenFallos"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="10dp"
                         android:drawablePadding="10dp"
                         android:gravity="center_vertical"
                         android:textColor="@color/text_body"
@@ -116,6 +116,18 @@
                         android:textStyle="bold"
                         app:drawableStartCompat="@drawable/ic_cross"
                         tools:text="Fallos: 0 / 5 (-0 pts)" />
+
+                    <!-- Mejor racha -->
+                    <TextView
+                        android:id="@+id/tvResumenRacha"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/text_body"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="🔥 Mejor racha: 5 aciertos seguidos" />
 
                     <!-- Veredicto -->
                     <TextView

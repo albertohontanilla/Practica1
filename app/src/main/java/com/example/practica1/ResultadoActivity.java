@@ -31,6 +31,7 @@ public class ResultadoActivity extends AppCompatActivity {
     private TextView tvPuntuacionFinal;
     private TextView tvResumenAciertos;
     private TextView tvResumenFallos;
+    private TextView tvResumenRacha;
     private TextView tvMensajeVeredicto;
     private EditText etNombreJugador;
     private MaterialButton btnGuardarPuntuacion;
@@ -89,6 +90,7 @@ public class ResultadoActivity extends AppCompatActivity {
         tvPuntuacionFinal = findViewById(R.id.tvPuntuacionFinal);
         tvResumenAciertos = findViewById(R.id.tvResumenAciertos);
         tvResumenFallos = findViewById(R.id.tvResumenFallos);
+        tvResumenRacha = findViewById(R.id.tvResumenRacha);
         tvMensajeVeredicto = findViewById(R.id.tvMensajeVeredicto);
         etNombreJugador = findViewById(R.id.etNombreJugador);
         btnGuardarPuntuacion = findViewById(R.id.btnGuardarPuntuacion);
@@ -111,6 +113,8 @@ public class ResultadoActivity extends AppCompatActivity {
         // Resumen detallado de aciertos y fallos
         tvResumenAciertos.setText(getString(R.string.resultado_aciertos_format, aciertos, total, aciertos * PUNTOS_ACIERTO));
         tvResumenFallos.setText(getString(R.string.resultado_fallos_format, fallos, total, fallos * PUNTOS_FALLO));
+        int mejorRacha = intent.getIntExtra(MainActivity.EXTRA_MEJOR_RACHA, 0);
+        tvResumenRacha.setText(getString(R.string.resultado_racha_format, mejorRacha));
 
         // Mensaje de veredicto según los puntos obtenidos
         int texto;

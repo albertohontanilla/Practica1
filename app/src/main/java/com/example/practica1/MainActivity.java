@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     public static final String EXTRA_ACIERTOS = "ACIERTOS";
     public static final String EXTRA_FALLOS = "FALLOS";
     public static final String EXTRA_TOTAL_PREGUNTAS = "TOTAL_PREGUNTAS";
+    public static final String EXTRA_MEJOR_RACHA = "MEJOR_RACHA";
 
     // Claves para conservar el estado al girar la pantalla
     private static final String ESTADO_IDS = "ids_preguntas";
@@ -49,6 +50,8 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     private static final String ESTADO_FALLOS = "fallos";
     private static final String ESTADO_RESPONDIDA = "respondida";
     private static final String ESTADO_ULTIMO_ACIERTO = "ultimo_acierto";
+    private static final String ESTADO_RACHA = "racha_actual";
+    private static final String ESTADO_MEJOR_RACHA = "mejor_racha";
 
     private static final int TOTAL_PREGUNTAS = 5;
     private static final int PUNTOS_ACIERTO = 3;
@@ -72,6 +75,8 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     private int aciertos = 0;
     private int fallos = 0;
     private int preguntaActual = 1; // 1 a 5
+    private int rachaActual = 0;    // Aciertos consecutivos en curso
+    private int mejorRacha = 0;     // Mayor racha alcanzada en la partida
 
     // Estado de la pregunta actual
     private boolean respondida = false;
@@ -81,6 +86,7 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     // Vistas principales
     private TextView tvQuestionProgress;
     private TextView tvScore;
+    private TextView tvRacha;
     private TextView tvQuestionTitle;
     private TextView tvQuestionText;
 
@@ -202,6 +208,8 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         outState.putInt(ESTADO_FALLOS, fallos);
         outState.putBoolean(ESTADO_RESPONDIDA, respondida);
         outState.putBoolean(ESTADO_ULTIMO_ACIERTO, ultimoAcierto);
+        outState.putInt(ESTADO_RACHA, rachaActual);
+        outState.putInt(ESTADO_MEJOR_RACHA, mejorRacha);
     }
 
     /** Recupera la partida en curso. Devuelve false si no se puede restaurar. */
@@ -219,13 +227,15 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         puntos = estado.getInt(ESTADO_PUNTOS);
         aciertos = estado.getInt(ESTADO_ACIERTOS);
         fallos = estado.getInt(ESTADO_FALLOS);
+        rachaActual = estado.getInt(ESTADO_RACHA);
+        mejorRacha = estado.getInt(ESTADO_MEJOR_RACHA);
         preguntaActual = estado.getInt(ESTADO_PREGUNTA, 1);
         cargarPregunta(preguntaActual);
 
         if (estado.getBoolean(ESTADO_RESPONDIDA)) {
             respondida = true;
             ultimoAcierto = estado.getBoolean(ESTADO_ULTIMO_ACIERTO);
-            mostrarFeedback(ultimoAcierto, getString(ultimoAcierto ? R.string.msg_acierto : R.string.msg_fallo));
+            mostrarFeedback(ultimoAcierto, ultimoAcierto ? mensajeAcierto() : getString(R.string.msg_fallo));
             deshabilitarControlesPregunta();
             prepararBotonSiguiente();
         }
@@ -237,6 +247,7 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     private void vincularVistas() {
         tvQuestionProgress = findViewById(R.id.tvQuestionProgress);
         tvScore = findViewById(R.id.tvScore);
+        tvRacha = findViewById(R.id.tvRacha);
         tvQuestionTitle = findViewById(R.id.tvQuestionTitle);
         tvQuestionText = findViewById(R.id.tvQuestionText);
 
@@ -374,6 +385,8 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         puntos = 0;
         aciertos = 0;
         fallos = 0;
+        rachaActual = 0;
+        mejorRacha = 0;
         preguntaActual = 1;
         for (int i = 0; i < TOTAL_PREGUNTAS; i++) {
             preguntas[i] = db.obtenerPreguntaAleatoria(TIPOS_POR_POSICION[i]);
@@ -484,18 +497,31 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         if (acierto) {
             puntos += PUNTOS_ACIERTO;
             aciertos++;
+            rachaActual++;
+            mejorRacha = Math.max(mejorRacha, rachaActual);
             audio.reproducirAcierto();
-            mostrarFeedback(true, getString(R.string.msg_acierto));
+            mostrarFeedback(true, mensajeAcierto());
             actualizarMarcadores();
             prepararBotonSiguiente();
         } else {
             puntos -= PUNTOS_FALLO;
             fallos++;
+            if (rachaActual >= 2) {
+                Toast.makeText(this, getString(R.string.msg_racha_perdida, rachaActual), Toast.LENGTH_SHORT).show();
+            }
+            rachaActual = 0;
             audio.reproducirFallo();
             mostrarFeedback(false, getString(R.string.msg_fallo));
             actualizarMarcadores();
             mostrarDialogoFallo();
         }
+    }
+
+    /** Mensaje de acierto; a partir de 2 aciertos seguidos indica la racha. */
+    private String mensajeAcierto() {
+        return rachaActual >= 2
+                ? getString(R.string.msg_acierto_racha, rachaActual)
+                : getString(R.string.msg_acierto);
     }
 
     private void prepararBotonSiguiente() {
@@ -582,6 +608,7 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         intent.putExtra(EXTRA_ACIERTOS, aciertos);
         intent.putExtra(EXTRA_FALLOS, fallos);
         intent.putExtra(EXTRA_TOTAL_PREGUNTAS, TOTAL_PREGUNTAS);
+        intent.putExtra(EXTRA_MEJOR_RACHA, mejorRacha);
 
         // Transición animada de salida/entrada entre Activities
         ActivityOptions options = ActivityOptions.makeSceneTransitionAnimation(this);
@@ -599,6 +626,8 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
 
     private void actualizarMarcadores() {
         tvScore.setText(getString(R.string.puntos_format, puntos));
+        tvRacha.setText(getString(R.string.racha_format, rachaActual));
+        tvRacha.setContentDescription(getString(R.string.racha_description, rachaActual));
         tvQuestionProgress.setText(getString(R.string.pregunta_counter_format, preguntaActual, TOTAL_PREGUNTAS));
     }
 }

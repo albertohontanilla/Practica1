@@ -50,6 +50,23 @@
                 android:layout_height="1dp"
                 android:layout_weight="1" />
 
+            <!-- Racha de aciertos consecutivos -->
+            <TextView
+                android:id="@+id/tvRacha"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_badge_racha"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/racha_format"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="🔥 0" />
+
             <TextView
                 android:id="@+id/tvScore"
                 android:layout_width="wrap_content"

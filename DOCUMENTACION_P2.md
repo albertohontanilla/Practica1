@@ -35,6 +35,9 @@ fijas en `strings.xml` y pasan a una **base de datos SQLite**, se añade **conte
    separado la música y los efectos. La elección se guarda en `SharedPreferences`.
 4. **Conservación del estado al girar la pantalla:** `onSaveInstanceState` guarda los ids de las
    preguntas, la puntuación y si la pregunta ya estaba respondida, y la partida se recupera desde la BD.
+5. **Racha de aciertos:** un contador 🔥 en la barra superior muestra los aciertos seguidos. A partir de
+   2 seguidos el mensaje de acierto avisa de la racha; al fallar se reinicia a 0 y se avisa de la racha perdida.
+   La mejor racha de la partida aparece en la pantalla de resultados.
 
 ## 3. Pantallas y navegación
 
